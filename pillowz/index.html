@@ -336,7 +336,6 @@ footer p{margin:16px 0 0;font-weight:700;text-shadow:0 1px 2px rgba(0,0,0,.6)}
         <label class="fld" for="phone">Phone<input id="phone" type="tel" inputmode="tel" placeholder="07X XXX XXXX" autocomplete="tel" required></label>
         <label class="fld" for="city">City<select id="city"><option>Amman</option><option>Zarqa</option><option>Irbid</option><option>Salt</option><option>Madaba</option><option>Aqaba</option><option>Jerash</option><option>Mafraq</option><option>Karak</option><option>Ajloun</option><option>Ma'an</option><option>Tafilah</option></select></label>
         <label class="fld" for="area">Area<input id="area" placeholder="e.g. Khalda" required></label>
-        <label class="fld full" for="addr">Street and building<input id="addr" autocomplete="street-address"></label>
         <label class="fld full" for="notes">Notes (gift message, a club you don't see)<textarea id="notes"></textarea></label>
         <div class="pay">💵 Cash on delivery · Delivery included across Jordan</div>
         <button class="btn gold full" type="submit" id="submit">Place order</button>
@@ -439,14 +438,14 @@ drawSlots();drawCart();
 
 // ordering
 let db=null,user=null,uid=null;
-function summary(o){return `Order ${o.ref}\n${o.items.map(c=>`${c.qty} × ${c.name} (${c.designs.join(', ')}) ${c.price} JOD`).join('\n')}\nTotal: ${o.total} JOD, cash on delivery\n${o.name} · ${o.phone}\n${o.city}, ${o.area}${o.addr?', '+o.addr:''}${o.notes?'\nNotes: '+o.notes:''}`;}
+function summary(o){return `Order ${o.ref}\n${o.items.map(c=>`${c.qty} × ${c.name} (${c.designs.join(', ')}) ${c.price} JOD`).join('\n')}\nTotal: ${o.total} JOD, cash on delivery\n${o.name} · ${o.phone}\n${o.city}, ${o.area}${o.notes?'\nNotes: '+o.notes:''}`;}
 $('form').addEventListener('submit',async e=>{
   e.preventDefault();
   const m=$('formmsg');m.className='status';
   const v=id=>$(id).value.trim();
   if(!st.cart.length){m.textContent='Add a combo to your order first.';m.className='status err';return;}
   if(!v('name')||!v('area')||v('phone').replace(/\D/g,'').length<9){m.textContent='Please add your name, a phone number we can call, and your area.';m.className='status err';return;}
-  const o={ref:'PZ-'+Date.now().toString(36).slice(-5).toUpperCase(),at:new Date().toISOString(),items:st.cart,total:total(),name:v('name'),phone:v('phone'),city:$('city').value,area:v('area'),addr:v('addr'),notes:v('notes'),status:'new'};
+  const o={ref:'PZ-'+Date.now().toString(36).slice(-5).toUpperCase(),at:new Date().toISOString(),items:st.cart,total:total(),name:v('name'),phone:v('phone'),city:$('city').value,area:v('area'),notes:v('notes'),status:'new'};
   $('submit').disabled=true;m.textContent='Sending your order…';
   if(db&&uid){
     try{
@@ -470,7 +469,7 @@ function confirmDone(o,saved){
 function drawOrders(docs){
   const all=[];docs.forEach(d=>{(d.data().list||[]).forEach((o,i)=>all.push({o,i,uid:d.id}));});
   all.sort((a,b)=>String(b.o.at).localeCompare(String(a.o.at)));
-  $('orders').innerHTML=all.length?all.map(({o,i,uid})=>`<div class="ord"><div><b>${esc(o.ref)} · ${esc(o.total)} JOD</b><p>${esc(new Date(o.at).toLocaleString())}</p><p>${(o.items||[]).map(c=>esc(`${c.qty} × ${c.name}: ${(c.designs||[]).join(', ')}`)).join('<br>')}</p><p><b>${esc(o.name)}</b> · ${esc(o.phone)} · ${esc(o.city)}, ${esc(o.area)} ${esc(o.addr||'')}</p>${o.notes?`<p>Notes: ${esc(o.notes)}</p>`:''}</div><div class="st">${['new','confirmed','delivered'].map(s=>`<button type="button" data-u="${esc(uid)}" data-i="${i}" data-s="${s}" aria-pressed="${o.status===s}">${s}</button>`).join('')}</div></div>`).join('')
+  $('orders').innerHTML=all.length?all.map(({o,i,uid})=>`<div class="ord"><div><b>${esc(o.ref)} · ${esc(o.total)} JOD</b><p>${esc(new Date(o.at).toLocaleString())}</p><p>${(o.items||[]).map(c=>esc(`${c.qty} × ${c.name}: ${(c.designs||[]).join(', ')}`)).join('<br>')}</p><p><b>${esc(o.name)}</b> · ${esc(o.phone)} · ${esc(o.city)}, ${esc(o.area)}</p>${o.notes?`<p>Notes: ${esc(o.notes)}</p>`:''}</div><div class="st">${['new','confirmed','delivered'].map(s=>`<button type="button" data-u="${esc(uid)}" data-i="${i}" data-s="${s}" aria-pressed="${o.status===s}">${s}</button>`).join('')}</div></div>`).join('')
    :'<p style="color:#B9D3BA">No orders yet. They will appear here the moment someone orders.</p>';
 }
 $('orders').addEventListener('click',async e=>{
